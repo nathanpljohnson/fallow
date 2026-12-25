@@ -1,0 +1,16 @@
+async (page) => {
+  await page.context().addInitScript(() => { window.AudioContext = undefined; window.webkitAudioContext = undefined; });
+  const errs=[]; page.removeAllListeners('pageerror'); page.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+  await page.evaluate(async()=>{ for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for(const k of await caches.keys()) await caches.delete(k); window.save=0; }); await page.goto('http://127.0.0.1:8791/index.html?'+Date.now());
+  const dir='/private/tmp/claude-501/s/944369738813/scratchpad/'; let n=0; const shot=async()=>page.screenshot({path:dir+'b'+(n++)+'.png'}), ev=s=>page.evaluate(s=>(0,eval)(s),s), w=ms=>page.waitForTimeout(ms);
+  await ev(`ui=null;newGame({name:'Sam',girl:1,pet:'cat',petname:'Pepper'});titleOn=false;S.visit=null;S.h=9;enter('farm',300,300,'e',1);for(let z=15;z<24;z++)for(let x=14;x<26;x++)set(x,z,null);S.have.can=1;S.water=20;S.bag={turnip:3,potato:2};S.slot=['hoe','sickle'];G.p.x=280;G.p.z=296`);
+  const key=(k,ms)=>page.keyboard.down(k).then(()=>w(ms)).then(()=>page.keyboard.up(k));
+  await w(500); await page.keyboard.down('x'); await w(130); await shot(); await w(110); await shot(); await page.keyboard.up('x'); await w(400);
+  await ev(`for(let a=17;a<20;a++)for(let b=17;b<20;b++)set(a,b,{k:'t'});G.p.x=296;G.p.z=296;S.slot=['turnipBag','can']`); await page.keyboard.press('x'); await w(330); await shot(); await w(500);
+  await page.keyboard.press('c'); await ev(`G.p.d='e'`); await page.keyboard.press('x'); await w(200); await shot(); await w(500);
+  await ev(`['turnip','potato','tomato','corn','eggplant','peanut','carrot','broccoli','grass'].forEach((c,i)=>{for(let q=0;q<4;q++){const D=CROP[c].d;set(13+i,16+q,{k:'c',c,a:[0,1,D-1,D][q],w:i%2})}});G.p.x=264;G.p.z=330;G.p.hold='turnip';G.toast=null`); await w(900); await shot();
+  await ev(`G.p.hold=null;S.h=20;S.se=1;S.wx=0;G.p.x=424;G.p.z=170;made={}`); await w(1500); await shot(); await ev(`S.se=2;S.h=17;S.t=0;S.d=5;G.p.x=560;G.p.z=250;S.horse={name:'B',day:1};G.h=null`); await w(1200); await shot(); await ev(`S.se=3;S.h=10;S.wx=2;G.p.x=560;G.p.z=250`); await w(1200); await shot(); await ev(`S.se=0;S.wx=1;S.h=13;G.p.x=600;G.p.z=250`); await w(1200); await shot();
+  await ev(`S.wx=0;enter('town',230,100,'s',1);G.toast=null`); await w(900); await shot(); await ev(`enter('house',112,100,'s',1)`); await w(900); await shot(); await ev(`S.h=20;S.se=3;party('moon')`); await w(1900); await shot(); await ev(`S.f.quake=1;enter('cave',340,104,'n',1)`); await w(900); await shot(); await ev(`S.h=9;S.se=0;S.money=900;G.shop='fern';enter('shop',80,80,'n',1)`); await w(900); await shot();
+  await ev(`ui=null;S.h=9;S.wx=0;enter('farm',424,250,'s',1)`); await w(800); const perf=await page.evaluate(()=>{const t=[];for(let i=0;i<60;i++){const a=performance.now();tick({x:0,y:0});draw();gl.finish();t.push(performance.now()-a);}t.sort((a,b)=>a-b);for(const m of R.ms.values())m.c=0;draw();let q=0;for(const m of R.ms.values())q+=m.quads*(m.c||0);return {median:t[30],worst:t[59],quads:q,scale:R.scale};}); await ev(`S.d=7;save();`); const s0=await page.evaluate(()=>localStorage.getItem('fallow-save-1').length);
+  return {errs,perf,s0};
+}
